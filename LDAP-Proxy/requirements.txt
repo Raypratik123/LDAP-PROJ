@@ -8,5 +8,5 @@ pyasn1==0.6.0
 pyasn1-modules==0.4.0
 python-dotenv==1.0.1
 cryptography==43.0.1
-SQLAlchemy==2.0.31
+SQLAlchemy==2.0.49
 alembic==1.13.2
