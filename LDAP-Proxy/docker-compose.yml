@@ -1,0 +1,23 @@
+services:
+  ldap-proxy:
+    build: .
+    image: ldap-auth-broker:latest
+    container_name: ldap-auth-broker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Override the listener ports used inside the container.
+      ADMIN_HOST: "0.0.0.0"
+      PROXY_LISTEN_HOST: "0.0.0.0"
+    ports:
+      # Host:container — remap on the host if 389 is already taken.
+      - "3890:3890"
+      - "4000:4000"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4000/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

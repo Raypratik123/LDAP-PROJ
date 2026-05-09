@@ -1,0 +1,199 @@
+dn: cn=Hriday Khand,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Hriday Khand
+givenName: Hriday
+sn: Khand
+uid: hriday.khand
+userPassword: Pass@123
+mail: hriday.khand@local
+title: Senior Software Engineer
+
+dn: cn=Moksh Chettri,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Moksh Chettri
+givenName: Moksh
+sn: Chettri
+uid: moksh.chettri
+userPassword: Pass@123
+mail: moksh.chettri@local
+title: Backend Developer
+
+dn: cn=Saphal Bhetwal,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Saphal Bhetwal
+givenName: Saphal
+sn: Bhetwal
+uid: saphal.bhetwal
+userPassword: Pass@123
+mail: saphal.bhetwal@local
+title: Frontend Developer
+
+dn: cn=Kavya Shah,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Kavya Shah
+givenName: Kavya
+sn: Shah
+uid: kavya.shah
+userPassword: Pass@123
+mail: kavya.shah@local
+title: UI UX Designer
+
+dn: cn=Mibig Khatiwada,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Mibig Khatiwada
+givenName: Mibig
+sn: Khatiwada
+uid: mibig.khatiwada
+userPassword: Pass@123
+mail: mibig.khatiwada@local
+title: DevOps Engineer
+
+dn: cn=Saksham Pokharel,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Saksham Pokharel
+givenName: Saksham
+sn: Pokharel
+uid: saksham.pokharel
+userPassword: Pass@123
+mail: saksham.pokharel@local
+title: QA Engineer
+
+dn: cn=Samyam Thapa,ou=Support Department,dc=local
+objectClass: inetOrgPerson
+cn: Samyam Thapa
+givenName: Samyam
+sn: Thapa
+uid: samyam.thapa
+userPassword: Pass@123
+mail: samyam.thapa@local
+title: Technical Support Engineer
+
+dn: cn=Mohan Tamang,ou=Management,dc=local
+objectClass: inetOrgPerson
+cn: Mohan Tamang
+givenName: Mohan
+sn: Tamang
+uid: mohan.tamang
+userPassword: Pass@123
+mail: mohan.tamang@local
+title: Operations Manager
+
+dn: cn=Sulav Poudel,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Sulav Poudel
+givenName: Sulav
+sn: Poudel
+uid: sulav.poudel
+userPassword: Pass@123
+mail: sulav.poudel@local
+title: System Administrator
+
+dn: cn=Aayush Shrestha,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Aayush Shrestha
+givenName: Aayush
+sn: Shrestha
+uid: aayush.shrestha
+userPassword: Pass@123
+mail: aayush.shrestha@local
+title: Network Engineer
+
+dn: cn=Aasha Koirala,ou=Management,dc=local
+objectClass: inetOrgPerson
+cn: Aasha Koirala
+givenName: Aasha
+sn: Koirala
+uid: aasha.koirala
+userPassword: Pass@123
+mail: aasha.koirala@local
+title: Chief Executive Officer
+
+dn: cn=Amisha Niraula,ou=HR Department,dc=local
+objectClass: inetOrgPerson
+cn: Amisha Niraula
+givenName: Amisha
+sn: Niraula
+uid: amisha.niraula
+userPassword: Pass@123
+mail: amisha.niraula@local
+title: HR Officer
+
+dn: cn=Spandhan Regmi,ou=IT Department,dc=local
+objectClass: inetOrgPerson
+cn: Spandhan Regmi
+givenName: Spandhan
+sn: Regmi
+uid: spandhan.regmi
+userPassword: Pass@123
+mail: spandhan.regmi@local
+title: Security Analyst
+
+dn: cn=Anju Karki,ou=HR Department,dc=local
+objectClass: inetOrgPerson
+cn: Anju Karki
+givenName: Anju
+sn: Karki
+uid: anju.karki
+userPassword: Pass@123
+mail: anju.karki@local
+title: HR Manager
+
+dn: cn=Mina Shah,ou=Finance Department,dc=local
+objectClass: inetOrgPerson
+cn: Mina Shah
+givenName: Mina
+sn: Shah
+uid: mina.shah
+userPassword: Pass@123
+mail: mina.shah@local
+title: Accountant
+
+dn: cn=Anup Bhattarai,ou=Finance Department,dc=local
+objectClass: inetOrgPerson
+cn: Anup Bhattarai
+givenName: Anup
+sn: Bhattarai
+uid: anup.bhattarai
+userPassword: Pass@123
+mail: anup.bhattarai@local
+title: Finance Officer
+
+dn: cn=Dinesh Adhikari,ou=Finance Department,dc=local
+objectClass: inetOrgPerson
+cn: Dinesh Adhikari
+givenName: Dinesh
+sn: Adhikari
+uid: dinesh.adhikari
+userPassword: Pass@123
+mail: dinesh.adhikari@local
+title: Finance Manager
+
+dn: cn=Sabina Thing,ou=Support Department,dc=local
+objectClass: inetOrgPerson
+cn: Sabina Thing
+givenName: Sabina
+sn: Thing
+uid: sabina.thing
+userPassword: Pass@123
+mail: sabina.thing@local
+title: Customer Support Associate
+
+dn: cn=Priya Bhatta,ou=Support Department,dc=local
+objectClass: inetOrgPerson
+cn: Priya Bhatta
+givenName: Priya
+sn: Bhatta
+uid: priya.bhatta
+userPassword: Pass@123
+mail: priya.bhatta@local
+title: Support Supervisor
+
+dn: cn=Rohan Lamsal,ou=Management,dc=local
+objectClass: inetOrgPerson
+cn: Rohan Lamsal
+givenName: Rohan
+sn: Lamsal
+uid: rohan.lamsal
+userPassword: Pass@123
+mail: rohan.lamsal@local
+title: Project Manager

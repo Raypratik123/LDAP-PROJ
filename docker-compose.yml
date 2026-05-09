@@ -1,0 +1,153 @@
+# ════════════════════════════════════════════════════════════════════════
+#  LDAP-PROJ — production-ready compose stack
+#
+#  Layout:
+#    caddy        → public reverse proxy with auto-HTTPS (Let's Encrypt)
+#    ldap-proxy   → LDAP Auth Broker (TCP 389 LDAP + admin API)
+#    ldap-client  → user-facing login portal & MFA UI
+#
+#  Bring up:
+#    cp .env.example .env && cp LDAP-CLIENT/.env.example LDAP-CLIENT/.env
+#    cp LDAP-Proxy/.env.example LDAP-Proxy/.env
+#    edit each .env, then:
+#    docker compose up -d --build
+#
+#  All secrets must come from env_file. No secret values live in this file.
+# ════════════════════════════════════════════════════════════════════════
+
+name: ldap-proj
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-restart: &default-restart
+  restart: unless-stopped
+
+services:
+
+  # ── LDAP Auth Broker (Proxy + Admin API) ────────────────────────────
+  ldap-proxy:
+    <<: *default-restart
+    build:
+      context: ./LDAP-Proxy
+      dockerfile: Dockerfile
+    image: ldap-proj/ldap-proxy:latest
+    env_file:
+      - LDAP-Proxy/.env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      DB_PATH: /data/broker.db
+      LOG_DIR: /data/logs
+      PROXY_LISTEN_PORT: "389"
+    volumes:
+      - proxy-data:/data
+    ports:
+      # LDAP listener exposed directly — Caddy can't TCP-terminate per-host
+      # without a paid plan, and LDAPS termination is best done by the broker.
+      - "${PROXY_PUBLIC_PORT:-389}:389"
+    expose:
+      # Admin API stays internal; reach it through Caddy at /admin or /api.
+      - "4000"
+    networks: [edge, internal]
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "--tries=1", "--timeout=4",
+             "http://127.0.0.1:4000/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  # ── User-facing login portal ────────────────────────────────────────
+  ldap-client:
+    <<: *default-restart
+    build:
+      context: ./LDAP-CLIENT
+      dockerfile: Dockerfile
+    image: ldap-proj/ldap-client:latest
+    env_file:
+      - LDAP-CLIENT/.env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      LDAP_HOST: ldap-proxy
+      LDAP_PORT: "389"
+      PROXY_ADMIN_API_URL: http://ldap-proxy:4000/api
+      DB_PATH: /data/client.db
+      CLIENT_DB_PATH: /data/client.db
+      LOG_DIR: /data/logs
+      COOKIE_SECURE: "true"
+    volumes:
+      - client-data:/data
+    expose:
+      - "8000"
+    depends_on:
+      ldap-proxy:
+        condition: service_healthy
+    networks: [edge, internal]
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "--tries=1", "--timeout=4",
+             "http://127.0.0.1:8000/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  # ── Reverse proxy with auto-TLS ─────────────────────────────────────
+  caddy:
+    <<: *default-restart
+    image: caddy:2.8-alpine
+    env_file:
+      - .env
+    environment:
+      # Caddyfile reads these — set in the top-level .env.
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME:-localhost}
+      ADMIN_HOSTNAME: ${ADMIN_HOSTNAME:-admin.localhost}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      ldap-client:
+        condition: service_healthy
+      ldap-proxy:
+        condition: service_healthy
+    networks: [edge]
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "--tries=1", "--timeout=4",
+             "http://127.0.0.1:2019/metrics"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+networks:
+  edge:
+    driver: bridge
+  internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  proxy-data:
+  client-data:
+  caddy-data:
+  caddy-config:

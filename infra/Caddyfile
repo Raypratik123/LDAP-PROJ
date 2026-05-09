@@ -1,0 +1,80 @@
+# ════════════════════════════════════════════════════════════════════════
+#  Caddy v2 — public reverse proxy for ldap-proj
+#  Auto-HTTPS via Let's Encrypt; falls back to internal certs on `localhost`.
+#
+#  Two virtual hosts:
+#    {$PUBLIC_HOSTNAME}    →  end-user login portal (LDAP-CLIENT)
+#    {$ADMIN_HOSTNAME}     →  admin dashboard + admin API (LDAP-Proxy)
+#
+#  Both backends listen on plain HTTP inside the internal network — Caddy is
+#  the TLS terminator. Always-on HSTS + sane security headers are added below.
+# ════════════════════════════════════════════════════════════════════════
+
+{
+	# ACME contact — leave blank in development to use the internal CA.
+	email {$LETSENCRYPT_EMAIL}
+	# Admin endpoint is not exposed publicly; healthcheck uses 127.0.0.1.
+	admin 0.0.0.0:2019
+	# Prefer modern TLS only.
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+# ── Global security defaults ────────────────────────────────────────────
+(security_headers) {
+	header {
+		# HSTS — only meaningful when serving over HTTPS.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		# Caddy emits Server: Caddy by default; hide it.
+		-Server
+	}
+}
+
+# ── Public login portal (LDAP-CLIENT) ───────────────────────────────────
+{$PUBLIC_HOSTNAME} {
+	encode zstd gzip
+	import security_headers
+
+	# Liveness/readiness probes need to bypass auth and reach the upstream.
+	@health path /healthz /readyz
+	handle @health {
+		reverse_proxy ldap-client:8000
+	}
+
+	handle {
+		reverse_proxy ldap-client:8000 {
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
+
+# ── Admin surface (LDAP-Proxy admin API + dashboard) ────────────────────
+{$ADMIN_HOSTNAME} {
+	encode zstd gzip
+	import security_headers
+
+	# Block dot-prefixed paths from leaking through Caddy.
+	@dotfiles path /.* /.git/*
+	respond @dotfiles 404
+
+	handle /api/* {
+		reverse_proxy ldap-proxy:4000 {
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	handle {
+		reverse_proxy ldap-proxy:4000 {
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+}

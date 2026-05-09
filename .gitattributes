@@ -1,0 +1,17 @@
+# Force LF for files that run inside Linux containers regardless of host OS.
+*.sh             text eol=lf
+*.py             text eol=lf
+Dockerfile       text eol=lf
+*.Caddyfile      text eol=lf
+*.ini            text eol=lf
+
+# Lockfiles, etc.
+requirements*.txt text eol=lf
+
+# Treat binary blobs as such
+*.png  binary
+*.jpg  binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.db   binary

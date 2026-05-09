@@ -1,0 +1,109 @@
+# ── Repository-wide ignores for both LDAP services ─────────────────────────
+
+# Python caches/bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+.python-version
+
+# Environment files and secrets (allow .env.example as a template)
+.env
+.env.*
+!.env.example
+.envrc
+
+# Test/type/lint caches
+.pytest_cache/
+pytest-cache-files-*/
+.tmp/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.hypothesis/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Runtime artifacts (logs, pid files, local DBs, data dirs)
+*.log
+*.log.*
+*.pid
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-journal
+data/
+logs/
+
+# Security-sensitive files / secret material
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.kdbx
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+secrets.*
+secret.*
+credentials.*
+*credentials*.txt
+*credentials*.md
+**/LOGIN_CREDENTIALS.md
+**/ldap_users_credentials.txt
+USER_CREDENTIALS.txt
+COMMANDS.txt
+.git-migration-backup/
+
+# Stray dev wrappers that previously created unbounded stderr/stdout logs.
+proxy.err.log
+proxy.out.log
+proxy.stderr.log
+proxy.stdout.log
+client.err.log
+client.out.log
+client.stderr.log
+client.stdout.log
+client-run.err
+client-run.out
+client-uvicorn*.err
+client-uvicorn*.out
+
+# Editor/IDE noise
+.vscode/
+.idea/
+.cursor/
+.claude/
+.aider*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Container / build outputs (Docker, etc.)
+*.tar
+*.tar.gz
+.dockerignore.local

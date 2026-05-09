@@ -1,0 +1,36 @@
+[Unit]
+Description=LDAP Auth Broker (Proxy + Admin API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ldap-proxy
+Group=ldap-proxy
+WorkingDirectory=/opt/ldap-proxy
+EnvironmentFile=/opt/ldap-proxy/.env
+ExecStart=/opt/ldap-proxy/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 4000
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=20
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ldap-proxy/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+# Required to bind to port 389 (privileged) — drop if PROXY_LISTEN_PORT >= 1024.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - LDAP Client</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#0ea5e9',
+                        panel: '#0f172a',
+                        surface: '#111827'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 h-screen overflow-hidden font-sans text-slate-900">
+    <div class="h-screen overflow-hidden flex">
+        <aside class="hidden md:flex md:w-72 h-full bg-panel text-slate-200 flex-col border-r border-slate-800">
+            <div class="px-6 py-7 border-b border-slate-800 flex flex-col items-center justify-center text-center gap-3">
+                <div class="w-[124px] h-[124px] flex items-center justify-center">
+                    <img src="/static/Logo.png" alt="LDAP Client Logo" class="max-w-full max-h-full object-contain">
+                </div>
+                <h1 class="text-[0.9rem] font-bold tracking-[0.08em] uppercase text-[#d9e5f8] whitespace-nowrap">LDAP CLIENT</h1>
+            </div>
+            <nav class="px-3 py-5 space-y-1 text-sm" id="dashboard-nav">
+                <button type="button" data-page="overview" class="dashboard-nav-btn w-full text-left px-3 py-2 rounded-lg bg-primary/20 text-blue-200 inline-flex items-center gap-3">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12"/><path d="M3.5 11V8.5"/><path d="M7 11V5.5"/><path d="M10.5 11V7"/><path d="M14 11V3.5"/></svg>
+                    <span>Overview</span>
+                </button>
+                <button type="button" data-page="login-activity" class="dashboard-nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800 inline-flex items-center gap-3">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h6l2 2V13a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 1-1Z"/><path d="M10 2.5V5h2.5"/><path d="M5.5 7.5H10"/><path d="M5.5 10H10"/></svg>
+                    <span>Login Activity</span>
+                </button>
+                <button type="button" data-page="mfa" class="dashboard-nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800 inline-flex items-center gap-3">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.75 3.5 3.5v3.75c0 3.02 1.88 5.72 4.5 6.75 2.62-1.03 4.5-3.73 4.5-6.75V3.5L8 1.75Z"/><path d="M6.25 7.25V6.5a1.75 1.75 0 1 1 3.5 0v.75"/><rect x="5.5" y="7.25" width="5" height="3.5" rx="0.8"/></svg>
+                    <span>MFA Setup</span>
+                </button>
+                <button type="button" data-page="browsers" class="dashboard-nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800 inline-flex items-center gap-3">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13h4"/><path d="M5 11.5h6"/></svg>
+                    <span>Known Browsers</span>
+                </button>
+                <button type="button" data-page="trusted-ip" class="dashboard-nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800 inline-flex items-center gap-3">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.75 3.5 3.5v3.75c0 3.02 1.88 5.72 4.5 6.75 2.62-1.03 4.5-3.73 4.5-6.75V3.5L8 1.75Z"/><path d="m5.75 7.75 1.4 1.4 3.1-3.1"/></svg>
+                    <span>Trusted IP</span>
+                </button>
+            </nav>
+            <div class="mt-auto p-4 border-t border-slate-800">
+                <a href="/logout" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800 transition-colors">Sign out</a>
+            </div>
+        </aside>
+
+        <main class="flex-1 min-w-0 h-screen overflow-y-auto overscroll-contain">
+            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 lg:px-10 py-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Authentication Successful</h2>
+                        <p class="text-sm text-slate-500">Welcome back, {{ display_name }}</p>
+                    </div>
+                    <div class="text-xs text-slate-500">Current IP: <span class="font-mono">{{ current_ip }}</span></div>
+                </div>
+            </header>
+
+            <div class="p-4 sm:p-6 lg:p-10 space-y-6" id="dashboard-pages">
+                {% if dashboard_notice %}
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700 text-sm">{{ dashboard_notice }}</div>
+                {% endif %}
+                {% if dashboard_error %}
+                <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700 text-sm">{{ dashboard_error }}</div>
+                {% endif %}
+                {% if proxy_warning %}
+                <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-700 text-sm">{{ proxy_warning }}</div>
+                {% endif %}
+
+                <section class="page-panel bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6" id="page-overview">
+                    <h3 class="text-lg font-semibold mb-4">Account Summary</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+                            <p class="text-slate-500 text-xs uppercase tracking-wide mb-1">Username</p>
+                            <p class="font-semibold">{{ username }}</p>
+                        </div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+                            <p class="text-slate-500 text-xs uppercase tracking-wide mb-1">Display Name</p>
+                            <p class="font-semibold">{{ display_name }}</p>
+                        </div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+                            <p class="text-slate-500 text-xs uppercase tracking-wide mb-1">Department</p>
+                            <p class="font-semibold">{{ department if department else '—' }}</p>
+                            {% if ou and ou != department %}
+                            <p class="text-xs text-slate-400 mt-0.5">OU: {{ ou }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+                            <p class="text-slate-500 text-xs uppercase tracking-wide mb-1">Job Title</p>
+                            <p class="font-semibold">{{ title if title else '—' }}</p>
+                        </div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+                            <p class="text-slate-500 text-xs uppercase tracking-wide mb-1">Email</p>
+                            <p class="font-semibold break-all">{{ user_mail if user_mail else '—' }}</p>
+                        </div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+                            <p class="text-slate-500 text-xs uppercase tracking-wide mb-1">MFA Status</p>
+                            <p class="font-semibold {% if mfa_enrolled %}text-emerald-600{% else %}text-amber-600{% endif %}">
+                                {% if mfa_enrolled %}Enrolled{% else %}Not Enrolled{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs text-slate-500 break-all">
+                        LDAP DN: <span class="font-mono">{{ user_dn }}</span>
+                    </div>
+                </section>
+
+                <section class="page-panel bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6" id="page-login-activity" style="display:none;">
+                    <h3 class="text-lg font-semibold mb-3">Login Activity</h3>
+                    <p class="text-sm text-slate-500 mb-4">Your recent LDAP authentication attempts and browser context.</p>
+                    <div class="overflow-auto rounded-lg border border-slate-200">
+                        <table class="min-w-full text-sm">
+                            <thead class="bg-slate-100 text-slate-600">
+                                <tr>
+                                    <th class="text-left px-3 py-2">Time</th>
+                                    <th class="text-left px-3 py-2">Source IP</th>
+                                    <th class="text-left px-3 py-2">Action</th>
+                                    <th class="text-left px-3 py-2">Result</th>
+                                    <th class="text-left px-3 py-2">Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if login_activity %}
+                                    {% for row in login_activity %}
+                                    <tr class="border-t border-slate-100">
+                                        <td class="px-3 py-2 text-slate-700">{{ row.created_at }}</td>
+                                        <td class="px-3 py-2 font-mono text-xs text-slate-700">{{ row.source_ip }}</td>
+                                        <td class="px-3 py-2 text-slate-700">{{ row.action }}</td>
+                                        <td class="px-3 py-2">
+                                            {% if row.result == 'ALLOW' %}
+                                            <span class="text-emerald-700 font-semibold">ALLOW</span>
+                                            {% elif row.result == 'DENY' %}
+                                            <span class="text-rose-700 font-semibold">DENY</span>
+                                            {% else %}
+                                            <span class="text-amber-700 font-semibold">{{ row.result }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-3 py-2 text-slate-600">{{ row.reason if row.reason else '—' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td class="px-3 py-4 text-slate-500" colspan="5">No login activity yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-5">
+                        <h4 class="text-sm font-semibold text-slate-800 mb-3">Browser Context</h4>
+                        <div class="space-y-3 max-h-64 overflow-y-auto">
+                            {% if browsers %}
+                                {% for device in browsers %}
+                                <div class="rounded-lg border border-slate-200 p-3 bg-slate-50">
+                                    <p class="text-xs font-mono text-slate-600 break-all">{{ (device.browser_fingerprint or 'unknown')[:24] }}...</p>
+                                    <p class="text-xs text-slate-500">Last seen: {{ device.last_seen }}</p>
+                                    <p class="text-xs text-slate-500">Source IP: {{ device.source_ip if device.source_ip else '—' }}</p>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-sm text-slate-500">No browser records found.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="page-panel bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6" id="page-mfa" style="display:none;">
+                        <h3 class="text-lg font-semibold mb-3">MFA Setup</h3>
+                        {% if mfa_enrolled %}
+                        <p class="text-sm text-emerald-700 mb-4">Your authenticator app is configured.</p>
+                        <form method="post" action="/dashboard/mfa/change/request" class="space-y-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <label for="change_email" class="block text-sm text-slate-600">Email for MFA change verification</label>
+                            <input id="change_email" name="email" type="text" required placeholder="username@local"
+                                class="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                            <p class="text-xs text-slate-500">Tip: use your Roundcube mailbox, e.g. {{ username }}@local</p>
+                            <button type="submit" class="w-full px-4 py-3 rounded-lg bg-amber-500 text-white font-semibold hover:bg-amber-600 transition-colors">Change MFA</button>
+                        </form>
+                        {% else %}
+                        <p class="text-sm text-amber-700 mb-4">Set up MFA to enable authenticator-code login.</p>
+                        <a href="/enroll" class="block w-full text-center px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-blue-700 transition-colors">Set up MFA</a>
+                        {% endif %}
+                </section>
+
+                <section class="page-panel bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6" id="page-browsers" style="display:none;">
+                        <h3 class="text-lg font-semibold mb-3">Known Browsers</h3>
+                        <p class="text-sm text-slate-500 mb-4">Browsers that previously passed MFA.</p>
+                        <div class="space-y-3 max-h-80 overflow-y-auto">
+                            {% if browsers %}
+                                {% for device in browsers %}
+                                <div class="rounded-lg border border-slate-200 p-3 bg-slate-50">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div>
+                                            <p class="text-xs font-mono text-slate-600 break-all">{{ (device.browser_fingerprint or 'unknown')[:16] }}...</p>
+                                            <p class="text-xs text-slate-500">Last seen: {{ device.last_seen }}</p>
+                                            <p class="text-xs mt-1 {% if device.trusted %}text-emerald-600{% else %}text-amber-600{% endif %}">{% if device.trusted %}Trusted{% else %}Pending trust{% endif %}</p>
+                                        </div>
+                                        <form method="post" action="/dashboard/browser/{{ device.id }}/remove">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="px-3 py-1.5 rounded-md text-xs font-semibold border border-rose-300 text-rose-700 hover:bg-rose-50 transition-colors">Remove</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-sm text-slate-500">No known browsers recorded yet.</p>
+                            {% endif %}
+                        </div>
+                </section>
+
+                <section class="page-panel bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6" id="page-trusted-ip" style="display:none;">
+                    <h3 class="text-lg font-semibold mb-2">Trusted IP Self-Service</h3>
+                    <p class="text-sm text-slate-500 mb-5">Add a trusted office or VPN IP in 3 steps: request, email verification, then authenticator verification.</p>
+
+                    {% set tip = trusted_ip_pending %}
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <form method="post" action="/dashboard/trusted-ip/request" class="space-y-3 rounded-lg border border-slate-200 p-4 bg-slate-50">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <label class="block text-sm text-slate-600">IP/CIDR</label>
+                            <input name="ip_cidr" type="text" value="{{ tip.ip_cidr if tip else current_ip }}" required
+                                   class="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                                   placeholder="203.0.113.10 or 203.0.113.0/24">
+                            <label class="block text-sm text-slate-600">Label (optional)</label>
+                            <input name="label" type="text" value="{{ tip.label if tip else '' }}"
+                                   class="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                                   placeholder="Office network">
+                            <button type="submit" class="w-full px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-blue-700 transition-colors">Add Trusted IP</button>
+                            <p class="text-xs text-slate-500">Step 1: sends a 6-digit OTP code to your email.</p>
+                        </form>
+
+                        <div class="space-y-3 rounded-lg border border-slate-200 p-4 bg-slate-50">
+                            {% if tip %}
+                                <div class="rounded-lg border border-slate-200 bg-white p-3 text-sm">
+                                    <p><span class="text-slate-500">Verified IP/CIDR:</span> <span class="font-mono">{{ tip.ip_cidr }}</span></p>
+                                    <p><span class="text-slate-500">Label:</span> {{ tip.label if tip.label else 'Self-service default label' }}</p>
+                                </div>
+
+                                {% if not tip.email_verified %}
+                                <form method="post" action="/dashboard/trusted-ip/verify-email" class="space-y-3">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <label class="block text-sm text-slate-600">Email OTP code</label>
+                                    <input name="email_code" type="text" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric"
+                                           class="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                                           placeholder="6-digit code from email">
+                                    <button type="submit" class="w-full px-4 py-3 rounded-lg border border-primary text-primary font-semibold hover:bg-blue-50 transition-colors">Verify Email OTP</button>
+                                    <p class="text-xs text-slate-500">Step 2: verify OTP code sent by email.</p>
+                                </form>
+                                {% else %}
+                                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">Email OTP verified.</div>
+                                <form method="post" action="/dashboard/trusted-ip/add" class="space-y-3">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <label class="block text-sm text-slate-600">Authenticator code</label>
+                                    <input name="authenticator_code" type="text" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric"
+                                           class="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                                           placeholder="6-digit app code">
+                                    <button type="submit" class="w-full px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-blue-700 transition-colors">Confirm and Add Trusted IP</button>
+                                    <p class="text-xs text-slate-500">Step 3: enter authenticator code to finalize.</p>
+                                </form>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-sm text-slate-500">Click <strong>Add Trusted IP</strong> on the left to start verification.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-5 rounded-lg border border-slate-200 p-4 bg-slate-50">
+                        <h4 class="text-sm font-semibold text-slate-800 mb-3">Your Trusted IPs</h4>
+                        <div class="space-y-3 max-h-72 overflow-y-auto">
+                            {% if trusted_ips %}
+                                {% for tip_item in trusted_ips %}
+                                <div class="rounded-lg border border-slate-200 p-3 bg-white">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div>
+                                            <p class="text-xs font-mono text-slate-700 break-all">{{ tip_item.ip_cidr }}</p>
+                                            <p class="text-xs text-slate-500">Label: {{ tip_item.label if tip_item.label else '—' }}</p>
+                                            <p class="text-xs text-slate-500">Added: {{ tip_item.created_at }}</p>
+                                            <p class="text-xs mt-1 {% if tip_item.status == 'active' %}text-emerald-600{% else %}text-amber-600{% endif %}">{{ tip_item.status|capitalize }}</p>
+                                        </div>
+                                        <form method="post" action="/dashboard/trusted-ip/{{ tip_item.id }}/remove">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="px-3 py-1.5 rounded-md text-xs font-semibold border border-rose-300 text-rose-700 hover:bg-rose-50 transition-colors">Remove</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-sm text-slate-500">No trusted IPs added for your account yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            var navButtons = Array.from(document.querySelectorAll('.dashboard-nav-btn'));
+            var pagePanels = Array.from(document.querySelectorAll('.page-panel'));
+            var validPages = ['overview', 'login-activity', 'mfa', 'browsers', 'trusted-ip'];
+
+            function openPage(pageName) {
+                pagePanels.forEach(function (panel) {
+                    panel.style.display = (panel.id === 'page-' + pageName) ? '' : 'none';
+                });
+                navButtons.forEach(function (btn) {
+                    if (btn.dataset.page === pageName) {
+                        btn.style.background = 'rgba(37,99,235,0.25)';
+                        btn.style.color = '#bfdbfe';
+                    } else {
+                        btn.style.background = '';
+                        btn.style.color = '';
+                    }
+                });
+                window.location.hash = pageName;
+            }
+
+            navButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () { openPage(btn.dataset.page); });
+            });
+
+
+            document.querySelectorAll('[data-open-page]').forEach(function (btn) {
+                btn.addEventListener('click', function () { openPage(btn.dataset.openPage); });
+            });
+
+            var hash = (window.location.hash || '').replace('#', '').trim();
+            openPage(validPages.indexOf(hash) !== -1 ? hash : 'overview');
+        })();
+    </script>
+</body>
+</html>

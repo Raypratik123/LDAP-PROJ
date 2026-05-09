@@ -1,0 +1,91 @@
+# Top-level pyproject for shared tool configuration.
+# Each service still ships its own requirements.txt; this file holds the
+# linter / type-checker / test runner settings that apply to both services.
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [
+    ".venv",
+    "venv",
+    "build",
+    "dist",
+    "scripts/dev",          # vendor-style local helpers, lint as-is
+    "**/migrations/versions",
+]
+
+[tool.ruff.lint]
+# Sensible default rule set — security, bugs, style, simplicity.
+select = [
+    "E", "F",   # pycodestyle / pyflakes
+    "W",        # warnings
+    "I",        # isort
+    "B",        # bugbear
+    "S",        # bandit-style security checks
+    "UP",       # pyupgrade
+    "ASYNC",    # async pitfalls
+    "PT",       # pytest style
+]
+ignore = [
+    "E501",     # line length handled by formatter when needed
+    "B008",     # FastAPI uses Depends() in defaults
+    "S101",     # asserts allowed in tests
+    "S104",     # 0.0.0.0 binds are deliberate (containerised services)
+    "S105",     # we deal with a lot of secret-related strings
+    "S106",
+    "S107",
+    "S110",     # try/except/pass is intentional in cleanup paths
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S", "PT011", "PT012"]
+"**/test_*.py" = ["S", "PT011", "PT012"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.11"
+strict_optional = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+ignore_missing_imports = true
+exclude = [
+    "scripts/dev/",
+    "build/",
+    "dist/",
+    ".venv/",
+    "**/migrations/versions/",
+]
+
+[[tool.mypy.overrides]]
+module = ["ldap3.*", "pyasn1.*", "pyasn1_modules.*", "qrcode.*", "pyotp.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra --strict-markers --strict-config -p no:cacheprovider"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:ldap3.*",
+    "ignore::DeprecationWarning:pyasn1.*",
+    "ignore::pytest.PytestUnraisableExceptionWarning",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+omit = [
+    "**/tests/*",
+    "**/migrations/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 60

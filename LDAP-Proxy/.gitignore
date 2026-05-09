@@ -1,0 +1,64 @@
+# LDAP-Proxy (extends repo-wide rules in ../.gitignore)
+
+# Environment files
+.env
+.env.*
+!.env.example
+.envrc
+.python-version
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Python bytecode/caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# SQLite databases / runtime data
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Logs
+logs/
+*.log
+*.log.*
+*.pid
+
+# Secrets / key material
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.kdbx
+secrets.*
+secret.*
+credentials.*
+
+# IDEs
+.vscode/
+.idea/
+
+# Local backups
+.git.bak/

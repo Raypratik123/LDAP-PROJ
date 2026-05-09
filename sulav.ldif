@@ -1,0 +1,9 @@
+dn: cn=Sulav Neupane,ou=Management,dc=local
+objectClass: inetOrgPerson
+cn: Sulav Neupane
+givenName: Sulav
+sn: Neupane
+uid: Sulav.neupane
+userPassword: Pass@123
+mail: Sulav.neupane@local
+title: Network Engineer

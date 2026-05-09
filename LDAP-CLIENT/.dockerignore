@@ -1,0 +1,45 @@
+# VCS / IDE
+.git
+.gitignore
+.gitattributes
+.github
+.vscode
+.idea
+.cursor
+.ruff_cache
+.mypy_cache
+.pytest_cache
+.tox
+
+# Environment files — secrets must be injected at runtime, not baked in.
+.env
+.env.*
+!.env.example
+
+# Python build artifacts
+__pycache__
+*.py[cod]
+*.egg-info
+.eggs
+build
+dist
+
+# Local databases / runtime state
+data
+logs
+*.db
+*.sqlite
+*.sqlite3
+
+# Tests / coverage / docs we don't need at runtime
+tests
+htmlcov
+.coverage
+coverage.xml
+*.log
+
+# Misc
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
